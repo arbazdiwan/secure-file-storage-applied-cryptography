@@ -221,7 +221,7 @@ const Index = () => {
       <footer className="border-t border-border mt-12">
         <div className="container mx-auto px-4 py-6">
           <p className="font-mono text-xs text-center text-muted-foreground">
-            Applied Cryptography (CPSC-5207) • Secure File Storage Demonstration
+            Secure File Storage Demonstration - Arbaz Diwan
           </p>
         </div>
       </footer>
