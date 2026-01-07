@@ -76,7 +76,7 @@ const Index = () => {
                   SECURE FILE STORAGE
                 </h1>
                 <p className="font-mono text-xs text-muted-foreground">
-                  Applied Cryptography Demo
+                  Applied Cryptography
                 </p>
               </div>
             </div>
