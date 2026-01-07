@@ -84,13 +84,28 @@ export async function decryptFile(
     updateStep(2, { status: 'running' });
     const startUnwrap = performance.now();
     
-    const { privateKey } = await getRSAKeyPair();
-    const wrappedKeyBytes = base64ToUint8Array(metadata.encryptedAESKey);
-    const wrappedKeyBuffer = wrappedKeyBytes.buffer.slice(
-      wrappedKeyBytes.byteOffset,
-      wrappedKeyBytes.byteOffset + wrappedKeyBytes.byteLength
-    ) as ArrayBuffer;
-    const aesKey = await unwrapAESKey(wrappedKeyBuffer, privateKey);
+    let aesKey: CryptoKey;
+    try {
+      const { privateKey } = await getRSAKeyPair();
+      const wrappedKeyBytes = base64ToUint8Array(metadata.encryptedAESKey);
+      const wrappedKeyBuffer = wrappedKeyBytes.buffer.slice(
+        wrappedKeyBytes.byteOffset,
+        wrappedKeyBytes.byteOffset + wrappedKeyBytes.byteLength
+      ) as ArrayBuffer;
+      aesKey = await unwrapAESKey(wrappedKeyBuffer, privateKey);
+    } catch (unwrapError) {
+      updateStep(2, { 
+        status: 'error', 
+        duration: performance.now() - startUnwrap,
+        details: 'Key mismatch - file was encrypted with different RSA keys'
+      });
+      
+      return {
+        success: false,
+        error: 'Cannot decrypt: This file was encrypted with different RSA keys. The keys may have been regenerated. Please delete this file and upload again.',
+        steps,
+      };
+    }
     
     updateStep(2, { 
       status: 'complete', 
