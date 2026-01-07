@@ -7,14 +7,12 @@ import { KeyExporter } from '@/components/KeyExporter';
 import { StatusBanner, StatusType } from '@/components/StatusBanner';
 import { FileMetadata } from '@/storage/StorageProvider';
 import { storageProvider } from '@/storage/LocalDemoStorageProvider';
-
 interface StatusMessage {
   id: number;
   type: StatusType;
   title: string;
   message?: string;
 }
-
 const Index = () => {
   const [files, setFiles] = useState<FileMetadata[]>([]);
   const [statusMessages, setStatusMessages] = useState<StatusMessage[]>([]);
@@ -27,41 +25,38 @@ const Index = () => {
     };
     loadFiles();
   }, []);
-
   const addStatus = useCallback((type: StatusType, title: string, message?: string) => {
     const id = Date.now();
-    setStatusMessages(prev => [...prev, { id, type, title, message }]);
-    
+    setStatusMessages(prev => [...prev, {
+      id,
+      type,
+      title,
+      message
+    }]);
+
     // Auto-dismiss after 5 seconds
     setTimeout(() => {
       setStatusMessages(prev => prev.filter(m => m.id !== id));
     }, 5000);
   }, []);
-
   const handleFileEncrypted = useCallback((metadata: FileMetadata) => {
     setFiles(prev => [metadata, ...prev]);
     addStatus('success', 'File Encrypted Successfully', `${metadata.originalFilename} is now securely stored`);
   }, [addStatus]);
-
   const handleFileDeleted = useCallback((fileId: string) => {
     setFiles(prev => prev.filter(f => f.fileId !== fileId));
     addStatus('info', 'File Deleted', 'Encrypted file has been removed');
   }, [addStatus]);
-
   const handleError = useCallback((error: string) => {
     addStatus('error', 'Operation Failed', error);
   }, [addStatus]);
-
   const handleSuccess = useCallback((message: string) => {
     addStatus('success', 'Success', message);
   }, [addStatus]);
-
   const dismissStatus = useCallback((id: number) => {
     setStatusMessages(prev => prev.filter(m => m.id !== id));
   }, []);
-
-  return (
-    <div className="min-h-screen bg-background cyber-grid">
+  return <div className="min-h-screen bg-background cyber-grid">
       {/* Header */}
       <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-10">
         <div className="container mx-auto px-4 py-4">
@@ -90,35 +85,13 @@ const Index = () => {
       </header>
 
       {/* Status Messages */}
-      {statusMessages.length > 0 && (
-        <div className="container mx-auto px-4 py-4 space-y-2">
-          {statusMessages.map((status) => (
-            <StatusBanner
-              key={status.id}
-              type={status.type}
-              title={status.title}
-              message={status.message}
-              onDismiss={() => dismissStatus(status.id)}
-            />
-          ))}
-        </div>
-      )}
+      {statusMessages.length > 0 && <div className="container mx-auto px-4 py-4 space-y-2">
+          {statusMessages.map(status => <StatusBanner key={status.id} type={status.type} title={status.title} message={status.message} onDismiss={() => dismissStatus(status.id)} />)}
+        </div>}
 
       {/* Demo Notice */}
       <div className="container mx-auto px-4 pt-6">
-        <div className="flex items-start gap-3 p-4 bg-warning/5 border border-warning/20 rounded-lg">
-          <AlertTriangle className="h-5 w-5 text-warning flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="font-mono text-sm text-warning font-semibold">
-              ACADEMIC DEMONSTRATION
-            </p>
-            <p className="font-mono text-xs text-muted-foreground mt-1">
-              This prototype demonstrates applied cryptographic concepts. Files are encrypted in-browser
-              using Web Crypto API. In production systems, cryptographic operations and storage would
-              be handled server-side with hardware security modules.
-            </p>
-          </div>
-        </div>
+        
       </div>
 
       {/* Main Content */}
@@ -130,19 +103,11 @@ const Index = () => {
               <h2 className="font-mono text-sm font-semibold text-primary mb-4 glow-text">
                 [UPLOAD_FILE]
               </h2>
-              <FileUploader 
-                onFileEncrypted={handleFileEncrypted}
-                onError={handleError}
-              />
+              <FileUploader onFileEncrypted={handleFileEncrypted} onError={handleError} />
             </section>
 
             <section>
-              <FileList 
-                files={files}
-                onFileDeleted={handleFileDeleted}
-                onError={handleError}
-                onSuccess={handleSuccess}
-              />
+              <FileList files={files} onFileDeleted={handleFileDeleted} onError={handleError} onSuccess={handleSuccess} />
             </section>
           </div>
 
@@ -225,8 +190,6 @@ const Index = () => {
           </p>
         </div>
       </footer>
-    </div>
-  );
+    </div>;
 };
-
 export default Index;
