@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Shield, Lock, AlertTriangle, BookOpen } from 'lucide-react';
+import { Shield, Lock, AlertTriangle, User } from 'lucide-react';
 import { FileUploader } from '@/components/FileUploader';
 import { FileList } from '@/components/FileList';
 import { CryptoInfo } from '@/components/CryptoInfo';
@@ -77,7 +77,7 @@ const Index = () => {
             </div>
 
             <div className="flex items-center gap-2 text-muted-foreground">
-              <BookOpen className="h-4 w-4" />
+              <User className="h-4 w-4" />
               <span className="font-mono text-xs hidden sm:inline">CPSC-5207 Project</span>
             </div>
           </div>
