@@ -78,7 +78,7 @@ const Index = () => {
 
             <div className="flex items-center gap-2 text-muted-foreground">
               <User className="h-4 w-4" />
-              <span className="font-mono text-xs hidden sm:inline">CPSC-5207 Project</span>
+              <span className="font-mono text-xs hidden sm:inline">Arbaz Diwan (0471998)</span>
             </div>
           </div>
         </div>
