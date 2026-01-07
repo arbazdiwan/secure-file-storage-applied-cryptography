@@ -3,6 +3,7 @@ import { Shield, Lock, AlertTriangle, BookOpen } from 'lucide-react';
 import { FileUploader } from '@/components/FileUploader';
 import { FileList } from '@/components/FileList';
 import { CryptoInfo } from '@/components/CryptoInfo';
+import { KeyExporter } from '@/components/KeyExporter';
 import { StatusBanner, StatusType } from '@/components/StatusBanner';
 import { FileMetadata } from '@/storage/StorageProvider';
 import { storageProvider } from '@/storage/LocalDemoStorageProvider';
@@ -148,6 +149,8 @@ const Index = () => {
           {/* Right Column - Crypto Info */}
           <div className="space-y-6">
             <CryptoInfo />
+            
+            <KeyExporter />
 
             {/* Workflow Diagram */}
             <div className="cyber-card">

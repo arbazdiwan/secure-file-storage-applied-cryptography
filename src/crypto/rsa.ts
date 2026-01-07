@@ -15,16 +15,80 @@ export interface RSAKeyPair {
   privateKey: CryptoKey;
 }
 
+const RSA_KEYS_STORAGE_KEY = 'secureFileRSAKeys';
+
 let cachedKeyPair: RSAKeyPair | null = null;
 
+interface StoredRSAKeys {
+  publicKey: JsonWebKey;
+  privateKey: JsonWebKey;
+}
+
 /**
- * Generate RSA-2048 key pair (once per session)
+ * Save RSA keys to localStorage for persistence across page refreshes
+ */
+async function saveKeysToStorage(keyPair: RSAKeyPair): Promise<void> {
+  const publicKeyJwk = await crypto.subtle.exportKey('jwk', keyPair.publicKey);
+  const privateKeyJwk = await crypto.subtle.exportKey('jwk', keyPair.privateKey);
+  
+  const stored: StoredRSAKeys = {
+    publicKey: publicKeyJwk,
+    privateKey: privateKeyJwk,
+  };
+  
+  localStorage.setItem(RSA_KEYS_STORAGE_KEY, JSON.stringify(stored));
+}
+
+/**
+ * Load RSA keys from localStorage
+ */
+async function loadKeysFromStorage(): Promise<RSAKeyPair | null> {
+  const stored = localStorage.getItem(RSA_KEYS_STORAGE_KEY);
+  if (!stored) return null;
+  
+  try {
+    const parsed: StoredRSAKeys = JSON.parse(stored);
+    
+    const publicKey = await crypto.subtle.importKey(
+      'jwk',
+      parsed.publicKey,
+      { name: 'RSA-OAEP', hash: 'SHA-256' },
+      true,
+      ['encrypt', 'wrapKey']
+    );
+    
+    const privateKey = await crypto.subtle.importKey(
+      'jwk',
+      parsed.privateKey,
+      { name: 'RSA-OAEP', hash: 'SHA-256' },
+      true,
+      ['decrypt', 'unwrapKey']
+    );
+    
+    return { publicKey, privateKey };
+  } catch {
+    // If loading fails, remove corrupted data
+    localStorage.removeItem(RSA_KEYS_STORAGE_KEY);
+    return null;
+  }
+}
+
+/**
+ * Generate RSA-2048 key pair (persisted across sessions)
  */
 export async function generateRSAKeyPair(): Promise<RSAKeyPair> {
   if (cachedKeyPair) {
     return cachedKeyPair;
   }
 
+  // Try to load from storage first
+  const storedKeys = await loadKeysFromStorage();
+  if (storedKeys) {
+    cachedKeyPair = storedKeys;
+    return cachedKeyPair;
+  }
+
+  // Generate new keys if none stored
   const keyPair = await crypto.subtle.generateKey(
     {
       name: 'RSA-OAEP',
@@ -41,6 +105,9 @@ export async function generateRSAKeyPair(): Promise<RSAKeyPair> {
     privateKey: keyPair.privateKey,
   };
 
+  // Persist to localStorage
+  await saveKeysToStorage(cachedKeyPair);
+
   return cachedKeyPair;
 }
 
@@ -49,6 +116,40 @@ export async function generateRSAKeyPair(): Promise<RSAKeyPair> {
  */
 export async function getRSAKeyPair(): Promise<RSAKeyPair> {
   return generateRSAKeyPair();
+}
+
+/**
+ * Export private key as PKCS8 PEM format for terminal use
+ */
+export async function exportPrivateKeyPEM(privateKey: CryptoKey): Promise<string> {
+  const exported = await crypto.subtle.exportKey('pkcs8', privateKey);
+  const bytes = new Uint8Array(exported);
+  let binary = '';
+  for (let i = 0; i < bytes.byteLength; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  const base64 = btoa(binary);
+  
+  // Format as PEM with line breaks every 64 characters
+  const lines = base64.match(/.{1,64}/g) || [];
+  return `-----BEGIN PRIVATE KEY-----\n${lines.join('\n')}\n-----END PRIVATE KEY-----`;
+}
+
+/**
+ * Export public key as SPKI PEM format for terminal use
+ */
+export async function exportPublicKeyPEM(publicKey: CryptoKey): Promise<string> {
+  const exported = await crypto.subtle.exportKey('spki', publicKey);
+  const bytes = new Uint8Array(exported);
+  let binary = '';
+  for (let i = 0; i < bytes.byteLength; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  const base64 = btoa(binary);
+  
+  // Format as PEM with line breaks every 64 characters
+  const lines = base64.match(/.{1,64}/g) || [];
+  return `-----BEGIN PUBLIC KEY-----\n${lines.join('\n')}\n-----END PUBLIC KEY-----`;
 }
 
 /**
