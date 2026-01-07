@@ -114,10 +114,7 @@ export function FileUploader({ onFileEncrypted, onError }: FileUploaderProps) {
             </>
           ) : (
             <>
-              <div className="relative">
-                <Upload className="h-12 w-12 text-primary" />
-                <Lock className="h-5 w-5 text-muted-foreground absolute -right-1 -bottom-1" />
-              </div>
+              <Upload className="h-12 w-12 text-primary" />
               <p className="font-mono text-sm text-foreground mt-4">
                 Drop file here or click to upload
               </p>
